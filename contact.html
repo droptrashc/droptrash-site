@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropTrash · Contacto / Contact</title>
+<style>
+  :root { --green: #205B59; --bg: #fafaf8; --text: #1c1c1c; --muted: #666; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header { background: var(--green); color: #fff; padding: 40px 24px; text-align: center; }
+  header h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  header p { margin: 0; opacity: 0.85; }
+  nav { text-align: center; padding: 12px; background: #fff; border-bottom: 1px solid #e5e5e0; }
+  nav a { color: var(--green); font-weight: 600; text-decoration: none; margin: 0 12px; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px; }
+  h2 { color: var(--green); margin-top: 32px; }
+  .lead { color: var(--muted); }
+  .email-box { background: #fff; border: 1px solid #e5e5e0; border-radius: 12px; padding: 16px 20px; text-align: center; margin: 20px 0; }
+  .email-box a { color: var(--green); font-weight: 700; font-size: 1.15rem; text-decoration: none; word-break: break-all; }
+  form { background: #fff; border: 1px solid #e5e5e0; border-radius: 12px; padding: 20px; margin-top: 16px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  input, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  textarea { min-height: 140px; resize: vertical; }
+  button { margin-top: 20px; width: 100%; background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+  button:hover { opacity: 0.92; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .status { margin-top: 16px; padding: 12px 14px; border-radius: 8px; font-weight: 600; display: none; }
+  .status.ok { display: block; background: #e6f4ea; color: #1a7a3c; border: 1px solid #b6e0c2; }
+  .status.err { display: block; background: #fdecec; color: #b3261e; border: 1px solid #f3c2c0; }
+  .hp { position: absolute; left: -9999px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 32px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DropTrash</h1>
+  <p>Contacto · Contact · Contacto</p>
+</header>
+<nav>
+  <a href="index.html">Inicio</a>
+  <a href="privacy.html">Privacidad</a>
+  <a href="contact.html">Contacto</a>
+</nav>
+<main>
+
+  <h2>¿Tienes dudas o sugerencias?</h2>
+  <p class="lead">
+    Escríbenos y te responderemos lo antes posible.<br>
+    <em>Have a question or suggestion? Write to us and we'll get back to you soon.</em>
+  </p>
+
+  <div class="email-box">
+    <a href="mailto:droptrash.contact@gmail.com">droptrash.contact@gmail.com</a>
+  </div>
+
+  <form id="contact-form" action="https://formspree.io/f/mojodyja" method="POST">
+    <label for="email">Tu correo · Your email</label>
+    <input type="email" id="email" name="email" placeholder="tu@correo.com" required>
+
+    <label for="subject">Asunto · Subject</label>
+    <input type="text" id="subject" name="_subject" placeholder="Sobre qué nos escribes" required>
+
+    <label for="message">Mensaje · Message</label>
+    <textarea id="message" name="message" placeholder="Cuéntanos…" required></textarea>
+
+    <!-- Campo trampa anti-spam: si un bot lo rellena, Formspree descarta el envío. -->
+    <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button type="submit" id="submit-btn">Enviar · Send</button>
+
+    <div class="status" id="status"></div>
+  </form>
+
+</main>
+<footer>© 2026 · DropTrash</footer>
+
+<script>
+  // Envío vía Formspree con AJAX: el correo llega directo a la bandeja sin
+  // abrir la app de correo del usuario, y la página no se recarga.
+  var form = document.getElementById('contact-form');
+  var statusEl = document.getElementById('status');
+  var btn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    statusEl.className = 'status';
+    btn.disabled = true;
+    btn.textContent = 'Enviando… · Sending…';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(function (response) {
+      if (response.ok) {
+        form.reset();
+        statusEl.className = 'status ok';
+        statusEl.textContent = '¡Mensaje enviado! Gracias. · Message sent! Thank you.';
+      } else {
+        showError();
+      }
+    }).catch(showError).finally(function () {
+      btn.disabled = false;
+      btn.textContent = 'Enviar · Send';
+    });
+  });
+
+  function showError() {
+    statusEl.className = 'status err';
+    statusEl.textContent = 'No se pudo enviar. Inténtalo de nuevo o escríbenos a droptrash.contact@gmail.com · Couldn’t send. Please try again or email us directly.';
+  }
+</script>
+</body>
+</html>
